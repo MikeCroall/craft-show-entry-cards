@@ -7,7 +7,7 @@
   flipped: true,
   margin: (
     rest: 0.5em,
-  )
+  ),
 )
 
 #set text(font: "Liberation Sans")
@@ -39,11 +39,11 @@
     ],
     align(bottom, [
       #if value != none { dottedLineFillWidthWithValue(value) } else { dottedLineFillWidth }
-    ])
+    ]),
   )
 ]
 
-#let section = if ("section" in inputs) { inputs.section } else { none}
+#let section = if ("section" in inputs) { inputs.section } else { none }
 #let entrants_age = if ("entrants_age" in inputs) { inputs.entrants_age } else { none }
 #let judgesSideStack = align(left, stack(
   dir: ttb,
@@ -56,10 +56,10 @@
   gridRequestedData("Entrant's Age", value: entrants_age),
 
   align(center, text(size: 20pt)[
-    #underline(evade:false, offset: 1pt, [
+    #underline(evade: false, offset: 1pt, [
       This side up for judging!
     ])
-  ])
+  ]),
 ))
 
 
@@ -81,7 +81,7 @@
     By entering, you agree to photos of your entry being used on our website
     and in local publications, and to storage of your contact details so you may be contacted
     if your entry wins a prize that you are not there to collect.
-  ])
+  ]),
 ))
 
 #let pageQuadrants = [
@@ -90,12 +90,16 @@
     rows: (1fr, 1fr),
     inset: 10pt,
 
-    align(bottom, rotate(180deg, reflow: true)[#judgesSideStack]), // top left
-    grid.vline(stroke:(paint: black, thickness: 1pt)),
-    align(bottom, rotate(180deg, reflow: true)[#contactSide]), // top right
-    grid.hline(stroke:(paint: black, thickness: 1pt, dash: "loosely-dash-dotted")),
-    align(right, rotate(0deg, reflow: true)[#contactSide]), // bottom left
-    align(left, rotate(0deg, reflow: true)[#judgesSideStack]), // bottom right
+    // top left
+    align(bottom, rotate(180deg, reflow: true)[#judgesSideStack]),
+    grid.vline(stroke: (paint: black, thickness: 1pt)),
+    // top right
+    align(bottom, rotate(180deg, reflow: true)[#contactSide]),
+    grid.hline(stroke: (paint: black, thickness: 1pt, dash: "loosely-dash-dotted")),
+    // bottom left
+    align(right, rotate(0deg, reflow: true)[#contactSide]),
+    // bottom right
+    align(left, rotate(0deg, reflow: true)[#judgesSideStack]),
   )
 ]
 
@@ -104,16 +108,12 @@
     alignments,
     dx: dx,
     dy: dy,
-    rotate(outerRot,
-      box(fill: white,
-        stack(
-          dir: ltr,
-          spacing: 0.5em,
-          align(horizon)[#text(size: 1.2em)[#displayText]],
-          rotate(innerRot, image("icons/###.svg".replace("###", name), height: 1.75em))
-        )
-      )
-    )
+    rotate(outerRot, box(fill: white, stack(
+      dir: ltr,
+      spacing: 0.5em,
+      align(horizon)[#text(size: 1.2em)[#displayText]],
+      rotate(innerRot, image("icons/###.svg".replace("###", name), height: 1.75em)),
+    ))),
   )
 ]
 
