@@ -82,6 +82,8 @@ ignore = [
 # Setting this to true can be helpful if you have special authentication requirements that cargo-deny does not support.
 # See Git Authentication for more information about setting up git authentication.
 # git-fetch-with-cli = true
+# Don't error on transitive unmaintained dependencies, only on direct dependencies of workspace crates
+unmaintained = "workspace"
 
 # This section is considered when running `cargo deny check licenses`
 # More documentation for the licenses section can be found here:
