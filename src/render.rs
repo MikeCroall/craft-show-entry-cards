@@ -1,6 +1,6 @@
 use typst_bake::{IntoDict, IntoValue, document};
 
-#[derive(Debug, Default, Clone, IntoValue, IntoDict)]
+#[derive(Debug, Default, Clone, PartialEq, Eq, IntoValue, IntoDict)]
 pub struct TypstInputs {
     pub title: String,
     pub contact_details: Option<String>,

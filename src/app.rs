@@ -12,7 +12,7 @@ use strum::IntoEnumIterator as _;
 const DEBOUNCE_MS: f64 = 400.;
 const PDF_FILENAME: &str = "prefilled-entry-card.pdf";
 
-fn some_if_not_blank(signal_in: Signal<String>) -> Option<String> {
+fn some_if_not_blank(signal_in: ReadSignal<String>) -> Option<String> {
     Some(signal_in.get()).filter(|s| !s.trim().is_empty())
 }
 
@@ -63,25 +63,35 @@ pub fn App() -> impl IntoView {
     let (entrants_age, set_entrants_age) = signal(String::new());
     let (section, set_section) = signal(Section::None);
 
-    let debounced_contact_details: Signal<String> = signal_debounced(contact_details, DEBOUNCE_MS);
-    let debounced_entrants_name: Signal<String> = signal_debounced(entrants_name, DEBOUNCE_MS);
-    let debounced_entrants_age: Signal<String> = signal_debounced(entrants_age, DEBOUNCE_MS);
-
-    let base64_pdf = Memo::new(move |_| {
-        let contact_details = some_if_not_blank(debounced_contact_details);
-        let entrants_name = some_if_not_blank(debounced_entrants_name);
-        let entrants_age = some_if_not_blank(debounced_entrants_age);
-        let section = section.get().as_input();
-        let raw_pdf = render_to_bytes(TypstInputs {
-            title: PDF_FILENAME.to_string(),
-            contact_details,
-            entrants_name,
-            section,
-            entrants_age,
-        });
-        general_purpose::STANDARD.encode(&raw_pdf)
+    let live_inputs = Memo::new(move |_| TypstInputs {
+        title: PDF_FILENAME.to_string(),
+        contact_details: some_if_not_blank(contact_details),
+        entrants_name: some_if_not_blank(entrants_name),
+        entrants_age: some_if_not_blank(entrants_age),
+        section: section.get().as_input(),
     });
-    let embed_pdf_src = move || format!("data:application/pdf;base64,{}", base64_pdf.get());
+
+    let (rendered_inputs, set_rendered_inputs) = signal(live_inputs.get_untracked());
+    let render_if_stale = move || {
+        let live = live_inputs.get_untracked();
+        if rendered_inputs.with_untracked(|rendered| *rendered != live) {
+            set_rendered_inputs.set(live);
+        }
+    };
+
+    let debounced_inputs: Signal<TypstInputs> = signal_debounced(live_inputs, DEBOUNCE_MS);
+    Effect::new(move || {
+        debounced_inputs.track();
+        render_if_stale();
+    });
+
+    let pdf_src = Memo::new(move |_| {
+        let raw_pdf = render_to_bytes(rendered_inputs.get());
+        format!(
+            "data:application/pdf;base64,{}",
+            general_purpose::STANDARD.encode(&raw_pdf)
+        )
+    });
 
     view! {
         <div id="outer-container">
@@ -117,19 +127,28 @@ pub fn App() -> impl IntoView {
                     on:change:target=move |ev| {
                         set_section
                             .set(Section::parse_assuming_special_if_no_match(&ev.target().value()));
+                        render_if_stale();
                     }
                     prop:value=move || section.get().to_string()
                 >
                     {section_options()}
                 </select>
 
-                <a href=embed_pdf_src download=PDF_FILENAME target="_blank">
+                <a
+                    href=pdf_src
+                    download=PDF_FILENAME
+                    target="_blank"
+                    on:click:target=move |ev| {
+                        render_if_stale();
+                        ev.target().set_href(&pdf_src.get_untracked());
+                    }
+                >
                     <button type="button">"Save Pre-filled Entry Card PDF"</button>
                 </a>
             </div>
             <embed
                 id="embed-pdf"
-                src=embed_pdf_src
+                src=pdf_src
                 type="application/pdf"
                 title="Pre-filled Entry Card Preview"
             />

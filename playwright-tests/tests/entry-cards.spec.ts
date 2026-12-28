@@ -141,6 +141,20 @@ test.describe("Entry Cards", () => {
         assertHasTextNTimes(pdf, SECTION, 2)
         assertHasTextNTimes(pdf, SECTION_VALUE, 2)
     })
+
+    test("saving immediately after typing includes the latest input", async ({
+        page,
+    }) => {
+        await page.getByLabel(ENTRANTS_NAME).fill(ENTRANTS_NAME_VALUE)
+
+        // deliberately not waiting for the preview to update
+        const downloadPromise = page.waitForEvent("download")
+        await page.getByText("Save Pre-filled Entry Card PDF").click()
+        const download = await downloadPromise
+
+        const pdf = await loadPdf(await download.path())
+        assertHasTextNTimes(pdf, ENTRANTS_NAME_VALUE, 2)
+    })
 })
 
 async function slowPageLoadOfWASMElems(page: Page) {
