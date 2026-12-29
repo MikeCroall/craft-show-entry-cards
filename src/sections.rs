@@ -1,9 +1,7 @@
 use strum::IntoEnumIterator;
 
 #[non_exhaustive]
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Hash, strum_macros::Display, strum_macros::EnumIter,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, strum_macros::Display, strum_macros::EnumIter)]
 pub enum SectionGroup {
     #[strum(serialize = "Special Classes (for one year only!)")]
     Special,

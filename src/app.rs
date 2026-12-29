@@ -6,7 +6,6 @@ use crate::{
 use base64::{Engine as _, engine::general_purpose};
 use leptos::prelude::*;
 use leptos_use_signal_debounce_throttle::signal_debounced;
-use std::{collections::HashMap, iter};
 use strum::IntoEnumIterator as _;
 
 const DEBOUNCE_MS: f64 = 400.;
@@ -16,43 +15,28 @@ fn some_if_not_blank(signal_in: ReadSignal<String>) -> Option<String> {
     Some(signal_in.get()).filter(|s| !s.trim().is_empty())
 }
 
-fn sections_iter_to_view(iter: Vec<Section>) -> impl IntoView {
-    iter.iter()
-        .map(|section| view! { <option value=section.to_string()>{section.to_string()}</option> })
-        .collect::<Vec<_>>()
-}
-
-fn optgroup_gen(group: SectionGroup, sections: Vec<Section>) -> impl IntoView {
-    view! { <optgroup label=group.to_string()>{sections_iter_to_view(sections)}</optgroup> }
-}
-
-fn group_gen(group_opt: Option<SectionGroup>, sections: Vec<Section>) -> impl IntoView {
-    match group_opt {
-        Some(group) => optgroup_gen(group, sections).into_any(),
-        None => sections_iter_to_view(sections).into_any(),
-    }
-}
-
-fn grouped_sections() -> HashMap<Option<SectionGroup>, Vec<Section>> {
-    Section::all_sections_with_specials_from_file().fold(HashMap::new(), |mut map, section| {
-        map.entry(section.group()).or_default().push(section);
-        map
-    })
-}
-
 fn section_options() -> impl IntoView {
-    let mut grouped_sections = grouped_sections();
+    let sections: Vec<_> = Section::all_sections_with_specials_from_file().collect();
+
+    let options_in = |group: Option<SectionGroup>| {
+        sections
+            .iter()
+            .filter(|section| section.group() == group)
+            .map(|section| view! { <option value=section.to_string()>{section.to_string()}</option> })
+            .collect_view()
+    };
+
+    let groups = SectionGroup::iter()
+        .map(|group| {
+            let options = options_in(Some(group));
+            (!options.is_empty())
+                .then(|| view! { <optgroup label=group.to_string()>{options}</optgroup> })
+        })
+        .collect_view();
 
     view! {
-        {SectionGroup::iter()
-            .map(Some)
-            .chain(iter::once(None))
-            .filter_map(|group_opt| {
-                grouped_sections.remove(&group_opt).map(|sections| (group_opt, sections))
-            })
-            .filter(|(_, sections)| !sections.is_empty())
-            .map(|(group_opt, sections)| { group_gen(group_opt, sections) })
-            .collect_view()}
+        {groups}
+        {options_in(None)}
     }
 }
 
