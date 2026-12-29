@@ -22,6 +22,11 @@ test.describe("Entry Cards", () => {
     test.slow() // WASM loads are slow
 
     test.beforeEach(async ({ page }) => {
+        // Fail on any crash in the page, even if it still appears to work
+        page.on("pageerror", error => {
+            throw error
+        })
+
         await page.goto("") // uses config'd baseURL
         await slowPageLoadOfWASMElems(page) // may be slow due to WASM
     })

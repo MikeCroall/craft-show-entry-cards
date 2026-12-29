@@ -93,6 +93,8 @@ pub fn App() -> impl IntoView {
         )
     });
 
+    let save_link = NodeRef::<leptos::html::A>::new();
+
     view! {
         <div id="outer-container">
             <PrivacyBanner />
@@ -138,9 +140,12 @@ pub fn App() -> impl IntoView {
                     href=pdf_src
                     download=PDF_FILENAME
                     target="_blank"
-                    on:click:target=move |ev| {
+                    node_ref=save_link
+                    on:click=move |_| {
                         render_if_stale();
-                        ev.target().set_href(&pdf_src.get_untracked());
+                        if let Some(link) = save_link.get_untracked() {
+                            link.set_href(&pdf_src.get_untracked());
+                        }
                     }
                 >
                     <button type="button">"Save Pre-filled Entry Card PDF"</button>
