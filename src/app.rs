@@ -172,7 +172,7 @@ fn PrivacyBanner() -> impl IntoView {
 
     view! {
         <Show when=move || show.get()>
-            <div id="privacy-banner" class:hidden=move || show.get()>
+            <div id="privacy-banner">
                 <div>
                     <span class="emphasize space-after">"Privacy Notice"</span>
                     "This tool does not transmit any data anywhere. All processing to generate the pre-filled pdf happens on your own device, and all data is lost when the page is closed so be sure to save your pre-filled pdf before leaving! This tool is "
