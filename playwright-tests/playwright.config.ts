@@ -8,7 +8,7 @@ export default defineConfig({
     fullyParallel: true,
 
     forbidOnly: !!process.env.CI,
-    retries: 3, // firefox and webkit are unreasonably flaky
+    retries: 1,
     workers: process.env.CI ? 1 : undefined,
 
     reporter: "html",

@@ -19,8 +19,6 @@ const SECTION_VALUE = "Collage/Mixed Media"
 const DEFAULT_SECTION_VALUE = "None (or I don't know)"
 
 test.describe("Entry Cards", () => {
-    test.slow() // WASM loads are slow
-
     test.beforeEach(async ({ page }) => {
         // Fail on any crash in the page, even if it still appears to work
         page.on("pageerror", error => {
