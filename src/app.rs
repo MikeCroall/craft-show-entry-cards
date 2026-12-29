@@ -137,6 +137,7 @@ pub fn App() -> impl IntoView {
                 </select>
 
                 <a
+                    class="button-link"
                     href=pdf_src
                     download=PDF_FILENAME
                     target="_blank"
@@ -148,7 +149,7 @@ pub fn App() -> impl IntoView {
                         }
                     }
                 >
-                    <button type="button">"Save Pre-filled Entry Card PDF"</button>
+                    "Save Pre-filled Entry Card PDF"
                 </a>
             </div>
             <object
