@@ -2,7 +2,8 @@ import { test, expect, Page, Locator, Expect } from "@playwright/test"
 import { assertHasTextNTimes, loadPdf } from "../util/pdf-util"
 
 const ID_PDF_EMBED = "#embed-pdf"
-const SRC = "src"
+const SRC = "data"
+const ID_PREVIEW_UNAVAILABLE = "#preview-unavailable"
 
 const CONTACT_DETAILS = "Contact Details"
 const CONTACT_DETAILS_VALUE = "john.smith@example.com"
@@ -45,6 +46,20 @@ test.describe("Entry Cards", () => {
         await slowPageLoadOfWASMElems(page) // may be slow due to WASM
         await expect(banner).toBeVisible()
         await expect(banner).toBeInViewport()
+    })
+
+    test("previews the pdf on desktop, or shows a message if the browser can't", async ({
+        page,
+        browserName,
+        isMobile,
+    }) => {
+        // Playwright's WebKit has no PDF viewer, unlike real Safari
+        const canPreview = !isMobile && browserName !== "webkit"
+
+        await expect(page.locator(ID_PDF_EMBED)).toBeVisible()
+        await expect(page.locator(ID_PREVIEW_UNAVAILABLE)).toBeVisible({
+            visible: !canPreview,
+        })
     })
 
     test(`typing ${CONTACT_DETAILS} causes pdf render`, async ({ page }) => {

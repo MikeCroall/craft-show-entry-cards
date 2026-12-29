@@ -24,11 +24,16 @@ export default defineConfig({
     projects: [
         {
             name: "chromium",
-            use: { ...devices["Desktop Chrome"] },
+            // Full Chromium, as the default headless shell has no PDF viewer
+            use: { ...devices["Desktop Chrome"], channel: "chromium" },
         },
         {
             name: "firefox",
-            use: { ...devices["Desktop Firefox"] },
+            use: {
+                ...devices["Desktop Firefox"],
+                // Playwright turns off Firefox's PDF viewer by default
+                launchOptions: { firefoxUserPrefs: { "pdfjs.disabled": false } },
+            },
         },
         {
             name: "webkit",

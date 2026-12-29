@@ -146,12 +146,17 @@ pub fn App() -> impl IntoView {
                     <button type="button">"Save Pre-filled Entry Card PDF"</button>
                 </a>
             </div>
-            <embed
+            <object
                 id="embed-pdf"
-                src=pdf_src
+                data=pdf_src
                 type="application/pdf"
                 title="Pre-filled Entry Card Preview"
-            />
+            >
+                // Only shown by browsers that can't display PDFs inline
+                <p id="preview-unavailable">
+                    "Preview isn't available on this device, but you can still save your PDF."
+                </p>
+            </object>
         </div>
     }
 }

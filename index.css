@@ -91,6 +91,14 @@ html, body {
     height: 100%;
 }
 
+#preview-unavailable {
+    margin: 10px;
+    padding: 10px;
+
+    text-align: center;
+    color: #555;
+}
+
 .hidden {
     display: none;
 }
