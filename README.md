@@ -26,10 +26,10 @@ trunk serve --open
 The Typst file can be worked on separately with _much_ faster hot-reloading (using [Typst CLI](https://github.com/typst/typst#installation)) by running:
 
 ```bash
-typst watch entry-card.typ --input=entrants_name="Some Name Here" --input=entrants_age="12"
+typst watch --font-path fonts typst/entry-card.typ --input=entrants_name="Some Name Here" --input=entrants_age="12"
 ```
 
-and opening the entry-card.pdf that it writes to disk.
+from the root of the repo, and opening the `typst/entry-card.pdf` that it writes to disk.
 
 Note the `--input=key=value` items are optional, and more can be added - one for each key that the typst file checks for in the inputs object!
 
