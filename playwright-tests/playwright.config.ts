@@ -29,11 +29,7 @@ export default defineConfig({
         },
         {
             name: "firefox",
-            use: {
-                ...devices["Desktop Firefox"],
-                // Playwright turns off Firefox's PDF viewer by default
-                launchOptions: { firefoxUserPrefs: { "pdfjs.disabled": false } },
-            },
+            use: { ...devices["Desktop Firefox"] },
         },
         {
             name: "webkit",

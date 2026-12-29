@@ -58,8 +58,8 @@ test.describe("Entry Cards", () => {
         browserName,
         isMobile,
     }) => {
-        // Playwright's WebKit has no PDF viewer, unlike real Safari
-        const canPreview = !isMobile && browserName !== "webkit"
+        // Playwright's Firefox and WebKit have no PDF viewer, unlike the real browsers
+        const canPreview = !isMobile && browserName === "chromium"
 
         await expect(page.locator(ID_PDF_EMBED)).toBeVisible()
         await expect(page.locator(ID_PREVIEW_UNAVAILABLE)).toBeVisible({
