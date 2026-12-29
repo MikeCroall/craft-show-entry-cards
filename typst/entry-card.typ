@@ -22,14 +22,35 @@
   #line(stroke: (paint: black, thickness: 1pt, dash: "loosely-dotted"))
 ]
 
-#let dottedLineFillWidthWithValue(value) = [
+// Writes the value on the dotted line, wrapping onto the lines below if `lines` > 1.
+// Only shrinks the text if it doesn't fit at its normal size.
+#let dottedLineFillWidthWithValue(value, lines: 1) = [
   #place(bottom, dottedLineFillWidth)
-  #place(text(size: 1.5em, font: "Patrick Hand")[
-    #value
-  ])
+  #layout(available => {
+    // `measure` ignores set rules from in here, so the font has to be given explicitly
+    let handwriting = text.with(font: "Patrick Hand")
+    let normalSize = 1.5em.to-absolute()
+    let lineHeight = measure(handwriting(size: normalSize, value)).height
+    let lineGap = 3em.to-absolute() - lineHeight
+
+    // a fixed top-edge keeps the text sitting on the dotted lines at any size
+    let written(size) = {
+      set par(leading: lineGap)
+      handwriting(size: size, top-edge: lineHeight, value)
+    }
+    let fits(size) = {
+      let words = value.split().map(word => measure(handwriting(size: size, word)).width)
+      let height = measure(written(size), width: available.width).height
+      calc.max(0pt, ..words) <= available.width and height <= lines * lineHeight + (lines - 1) * lineGap + 0.1pt
+    }
+
+    let size = normalSize
+    while size > 1pt and not fits(size) { size -= 0.5pt }
+    place(bottom, block(height: lineHeight, align(top, written(size))))
+  })
 ]
 
-#let gridRequestedData(title, value: none) = [
+#let gridRequestedData(title, value: none, lines: 1) = [
   #grid(
     columns: (auto, 1fr),
     column-gutter: 0.7em,
@@ -38,7 +59,7 @@
       #title
     ],
     align(bottom, [
-      #if value != none { dottedLineFillWidthWithValue(value) } else { dottedLineFillWidth }
+      #if value != none { dottedLineFillWidthWithValue(value, lines: lines) } else { dottedLineFillWidth }
     ]),
   )
 ]
@@ -74,7 +95,7 @@
   gridRequestedData("Description or Title of Entry"),
   dottedLineFillWidth,
   gridRequestedData("Entrant's Name", value: entrants_name),
-  gridRequestedData("Contact Details", value: contact_details),
+  gridRequestedData("Contact Details", value: contact_details, lines: 2),
   dottedLineFillWidth,
 
   align(center, text(size: 10pt)[
