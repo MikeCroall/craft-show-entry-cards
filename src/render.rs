@@ -1,4 +1,4 @@
-use typst_bake::{IntoDict, IntoValue, document};
+use typst_bake::{IntoDict, IntoValue, Result, document};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, IntoValue, IntoDict)]
 pub struct TypstInputs {
@@ -9,11 +9,8 @@ pub struct TypstInputs {
     pub section: Option<String>,
 }
 
-pub fn render_to_bytes(inputs: TypstInputs) -> Vec<u8> {
-    document!("entry-card.typ")
-        .with_inputs(inputs)
-        .to_pdf()
-        .expect("typst compile error")
+pub fn render_to_bytes(inputs: TypstInputs) -> Result<Vec<u8>> {
+    document!("entry-card.typ").with_inputs(inputs).to_pdf()
 }
 
 #[cfg(test)]
@@ -22,17 +19,18 @@ mod tests {
 
     #[test]
     fn typst_compiles() {
-        let _ = render_to_bytes(Default::default());
+        render_to_bytes(Default::default()).expect("typst compile error");
     }
 
     #[test]
     fn typst_compiles_with_inputs() {
-        let _ = render_to_bytes(TypstInputs {
+        render_to_bytes(TypstInputs {
             title: "test-file.pdf".to_string(),
             contact_details: Some("Example Contact Details".to_string()),
             entrants_name: None,
             section: Some("Sketch/Drawing".to_string()),
             entrants_age: Some("12".to_string()),
-        });
+        })
+        .expect("typst compile error");
     }
 }

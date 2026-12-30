@@ -72,11 +72,15 @@ pub fn App() -> impl IntoView {
     });
 
     let pdf_src = Memo::new(move |_| {
-        let raw_pdf = render_to_bytes(rendered_inputs.get());
-        format!(
-            "data:application/pdf;base64,{}",
-            general_purpose::STANDARD.encode(&raw_pdf)
-        )
+        render_to_bytes(rendered_inputs.get())
+            .inspect_err(|e| leptos::logging::error!("{e}"))
+            .ok()
+            .map(|raw_pdf| {
+                format!(
+                    "data:application/pdf;base64,{}",
+                    general_purpose::STANDARD.encode(&raw_pdf)
+                )
+            })
     });
 
     let save_link = NodeRef::<leptos::html::A>::new();
@@ -133,27 +137,39 @@ pub fn App() -> impl IntoView {
                     download=PDF_FILENAME
                     target="_blank"
                     node_ref=save_link
-                    on:click=move |_| {
+                    on:click=move |ev| {
                         render_if_stale();
-                        if let Some(link) = save_link.get_untracked() {
-                            link.set_href(&pdf_src.get_untracked());
+                        match (save_link.get_untracked(), pdf_src.get_untracked()) {
+                            (Some(link), Some(src)) => link.set_href(&src),
+                            _ => ev.prevent_default(),
                         }
                     }
                 >
                     "Save Pre-filled Entry Card PDF"
                 </a>
             </div>
-            <object
-                id="embed-pdf"
-                data=pdf_src
-                type="application/pdf"
-                title="Pre-filled Entry Card Preview"
+            <Show
+                when=move || pdf_src.with(Option::is_some)
+                fallback=|| {
+                    view! {
+                        <p id="render-failed">
+                            "Sorry, your PDF couldn't be created. Try changing what you entered."
+                        </p>
+                    }
+                }
             >
-                // Only shown by browsers that can't display PDFs inline
-                <p id="preview-unavailable">
-                    "Preview isn't available on this device, but you can still save your PDF."
-                </p>
-            </object>
+                <object
+                    id="embed-pdf"
+                    data=pdf_src
+                    type="application/pdf"
+                    title="Pre-filled Entry Card Preview"
+                >
+                    // Only shown by browsers that can't display PDFs inline
+                    <p id="preview-unavailable">
+                        "Preview isn't available on this device, but you can still save your PDF."
+                    </p>
+                </object>
+            </Show>
         </div>
     }
 }
