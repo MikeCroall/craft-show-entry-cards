@@ -114,6 +114,22 @@ test.describe("Entry Cards", () => {
         }
     })
 
+    test("warns about ages outside the expected range", async ({ page }) => {
+        const age = page.getByLabel(ENTRANTS_AGE)
+        const warning = page.locator("#age-warning")
+        await expect(warning).toBeHidden()
+
+        for (const invalid of ["3", "17", "7.5"]) {
+            await age.fill(invalid)
+            await expect(warning).toBeVisible()
+        }
+
+        for (const valid of ["4", "16", ""]) {
+            await age.fill(valid)
+            await expect(warning).toBeHidden()
+        }
+    })
+
     test(`entering ${CONTACT_DETAILS} & ${ENTRANTS_NAME} & ${ENTRANTS_AGE} & ${SECTION} causes pdf text to contain them`, async ({
         page,
     }) => {

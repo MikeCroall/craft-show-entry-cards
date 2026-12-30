@@ -9,6 +9,8 @@ use leptos_use_signal_debounce_throttle::signal_debounced;
 use strum::IntoEnumIterator as _;
 
 const DEBOUNCE_MS: f64 = 400.;
+const MIN_AGE: u8 = 4;
+const MAX_AGE: u8 = 16;
 const PDF_FILENAME: &str = "prefilled-entry-card.pdf";
 
 fn some_if_not_blank(signal_in: ReadSignal<String>) -> Option<String> {
@@ -98,13 +100,18 @@ pub fn App() -> impl IntoView {
                 />
 
                 <label for="entrant-age">"Entrant's Age"</label>
-                <input
-                    id="entrant-age"
-                    type="number"
-                    min=4
-                    max=16
-                    bind:value=(entrants_age, set_entrants_age)
-                />
+                <div>
+                    <input
+                        id="entrant-age"
+                        type="number"
+                        min=MIN_AGE
+                        max=MAX_AGE
+                        bind:value=(entrants_age, set_entrants_age)
+                    />
+                    <span id="age-warning">
+                        {format!("Must be between {MIN_AGE} and {MAX_AGE}")}
+                    </span>
+                </div>
 
                 <label for="section">"Section"</label>
                 <select

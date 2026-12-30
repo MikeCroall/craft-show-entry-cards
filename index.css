@@ -66,7 +66,6 @@ html, body {
 
     display: grid;
     grid-template-columns: max-content 1fr;
-    grid-template-rows: repeat(4, 1fr);
     grid-gap: 10px;
 
     border: solid;
@@ -74,6 +73,16 @@ html, body {
 
     input[type="number"] {
         max-width: 5em;
+    }
+
+    #age-warning {
+        display: none;
+        margin-left: 10px;
+        color: #b00020;
+    }
+
+    input:invalid + #age-warning {
+        display: inline;
     }
 
     a {
